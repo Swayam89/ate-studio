@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATE Studio — A Creative Agency</title>
+  <link rel="icon" type="image/jpeg" href="Ate_logo_final.PNG" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f0ebe0;
+      --cream-dark: #e8e2d5;
+      --ink: #111111;
+      --ink-soft: #2a2a2a;
+      --ball-1: #f5c518;
+      --ball-2: #1b3d78;
+      --ball-3: #cc4b8a;
+      --ball-4: #8b1a28;
+      --ball-8: #111111;
+      --grain-opacity: 0.04;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ─── */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--ink);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width 0.18s ease, height 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cursor.hover {
+      width: 44px; height: 44px;
+      background:
+        radial-gradient(circle at 50% 50%, #fff 0% 38%, transparent 38%),
+        radial-gradient(circle at 36% 30%, #3d3d3d, #111 55%, #050505 100%);
+      mix-blend-mode: normal;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.45);
+    }
+    .cursor.hover::after {
+      content: '8';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+      opacity: var(--grain-opacity);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── POOL BALL MIXIN ─── */
+    .pool-ball {
+      position: relative;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .pool-ball::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.1) 40%, transparent 65%);
+    }
+    .pool-ball::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: inset -4px -6px 12px rgba(0,0,0,0.35), inset 2px 2px 6px rgba(255,255,255,0.15), 4px 8px 20px rgba(0,0,0,0.25);
+    }
+    .ball-label {
+      position: relative;
+      z-index: 2;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    /* ─── SECTION: HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 5vw 0 6vw;
+      position: relative;
+      overflow: hidden;
+      gap: 0;
+    }
+
+    /* Ball wraps the SVG and carries the roll animation */
+    .hero-ball-wrap {
+      flex-shrink: 0;
+      width: clamp(280px, 44vw, 500px);
+      aspect-ratio: 1;
+      opacity: 0;
+      /* Roll: 2 full spins counter-clockwise → rest tilted ~-14deg */
+      animation: ballRollIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+      filter: drop-shadow(8px 20px 32px rgba(0,0,0,0.32));
+    }
+
+    @keyframes ballRollIn {
+      0%   { transform: translateX(-115vw) rotate(-780deg); opacity: 0; }
+      30%  { opacity: 1; }
+      72%  { transform: translateX(4vw) rotate(-22deg); }
+      82%  { transform: translateX(-1.5vw) rotate(-10deg); }
+      90%  { transform: translateX(0.8vw) rotate(-16deg); }
+      96%  { transform: translateX(-0.4vw) rotate(-12deg); }
+      100% { transform: translateX(0) rotate(-14deg); opacity: 1; }
+    }
+
+    /* Subtle idle float AFTER roll settles */
+    .hero-ball-wrap.settled {
+      animation: ballRollIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards,
+                 ballFloat 4s ease-in-out 2.4s infinite;
+    }
+    @keyframes ballFloat {
+      0%, 100% { transform: translateY(0) rotate(-14deg); }
+      50%       { transform: translateY(-12px) rotate(-14deg); }
+    }
+
+    /* SVG inside the wrap — fills it completely */
+    .hero-ball-wrap svg { width: 100%; height: 100%; display: block; }
+    .hero-ball-img { width: 100%; height: 100%; display: block; object-fit: contain; mix-blend-mode: multiply; }
+
+    .hero-text {
+      flex: 1;
+      padding-left: clamp(2rem, 4vw, 5rem);
+      opacity: 0;
+      animation: heroTextIn 1s cubic-bezier(0.22, 1, 0.36, 1) 1.6s forwards;
+    }
+    @keyframes heroTextIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5.5rem, 13vw, 11.5rem);
+      line-height: 0.88;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    .hero-title sup {
+      font-size: 0.18em;
+      vertical-align: super;
+      letter-spacing: 0;
+      opacity: 0.85;
+    }
+
+    .hero-subtitle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+      letter-spacing: 0.35em;
+      color: var(--ink);
+      margin-top: 1.2rem;
+      opacity: 0.65;
+      text-transform: uppercase;
+    }
+
+    /* The small fork-knife-spoon brand mark */
+    .brand-mark {
+      width: 22px; height: 22px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease 2.4s forwards;
+    }
+    .hero-scroll-hint span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      opacity: 0.45;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: var(--ink);
+      transform-origin: top;
+      animation: scrollPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.25; }
+      50%       { transform: scaleY(0.35); opacity: 0.7; }
+    }
+
+    /* ─── SECTION: NAV MENU ─── */
+    #nav-menu {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .nav-left {
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 6vw;
+      gap: 3rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      cursor: none;
+      text-decoration: none;
+      color: var(--ink);
+      opacity: 0;
+      transform: translateX(-60px);
+      transition: transform 0.4s ease;
+    }
+    .nav-item.visible {
+      animation: slideInLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .nav-item:nth-child(1) { animation-delay: 0.1s; }
+    .nav-item:nth-child(2) { animation-delay: 0.2s; }
+    .nav-item:nth-child(3) { animation-delay: 0.3s; }
+    .nav-item:nth-child(4) { animation-delay: 0.4s; }
+    .nav-item:nth-child(5) { animation-delay: 0.5s; }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-60px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .nav-ball {
+      width: 72px; height: 72px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nav-item:hover .nav-ball {
+      transform: scale(1.15) rotate(-15deg);
+    }
+    .nav-ball-1  { background: radial-gradient(circle at 38% 32%, #ffe066, #f5c518 55%, #c8980a 100%); }
+    .nav-ball-2  { background: radial-gradient(circle at 38% 32%, #4a70c8, #1b3d78 55%, #0d1f45 100%); }
+    .nav-ball-3  { background: radial-gradient(circle at 38% 32%, #6dcf88, #28a855 55%, #0e6e30 100%); }
+    .nav-ball-4  { background: radial-gradient(circle at 38% 32%, #e87ab8, #cc4b8a 55%, #8a2060 100%); }
+    .nav-ball-5  { background: radial-gradient(circle at 38% 32%, #c84258, #8b1a28 55%, #4a0a14 100%); }
+
+    .nav-label-wrap .nav-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: letter-spacing 0.3s ease;
+    }
+    .nav-item:hover .nav-label { letter-spacing: 0.2em; }
+
+    .nav-right {
+      position: relative;
+      overflow: hidden;
+      background: var(--ink);
+    }
+
+    /* left panel accent */
+    .nav-left-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(17,17,17,0.35);
+      margin-bottom: 1rem;
+    }
+
+    .cutlery-item {
+      position: absolute;
+      opacity: 0;
+    }
+    .cutlery-item.visible { animation: floatIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes floatIn {
+      from { opacity: 0; transform: rotate(var(--rot-start)) scale(0.6) translateY(30px); }
+      to   { opacity: 1; transform: rotate(var(--rot-end)) scale(1) translateY(0); }
+    }
+    .fork-svg  { top: 5%; left: 15%; --rot-start: -30deg; --rot-end: -15deg; animation-delay: 0.2s; }
+    .knife-svg { top: 0%;  right: 10%; --rot-start: 30deg;  --rot-end: 15deg; animation-delay: 0.4s; }
+    .spoon-svg { bottom: 5%; right: 20%; --rot-start: 20deg; --rot-end: 5deg; animation-delay: 0.6s; }
+
+    /* CSS Cutlery */
+    .fork-el, .knife-el, .spoon-el {
+      width: 18px;
+      position: absolute;
+      filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.15));
+    }
+    .fork-el  { height: 280px; top: -20px; left: 30px; --rot-start: -20deg; --rot-end: -10deg; animation-delay: 0.3s; }
+    .knife-el { height: 300px; top: -30px; right: 20px; --rot-start: 25deg; --rot-end: 12deg; animation-delay: 0.5s; }
+    .spoon-el { height: 250px; bottom: -10px; right: 80px; --rot-start: 15deg; --rot-end: 6deg; animation-delay: 0.7s; }
+
+    .plate-el {
+      position: absolute;
+      bottom: 10%;
+      right: 5%;
+      width: clamp(100px, 18vw, 180px);
+      height: clamp(100px, 18vw, 180px);
+      opacity: 0;
+    }
+    .plate-el.visible { animation: floatIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards; --rot-start: 10deg; --rot-end: 3deg; }
+
+    /* ─── SECTIONS (FOUNDATION, SERVICES, EXPERIENCE, CONTACT) ─── */
+    .content-section {
+      padding: 7rem 8vw 6rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 4rem;
+      opacity: 0;
+    }
+    .section-header.visible {
+      animation: fadeSlideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .section-ball {
+      width: 60px; height: 60px;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+    }
+    .section-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Foundation */
+    #foundation { background: var(--cream); }
+    .foundation-box {
+      border: 1.5px solid rgba(0,0,0,0.15);
+      padding: 2.5rem;
+      max-width: 680px;
+      opacity: 0;
+    }
+    .foundation-box.visible { animation: fadeSlideUp 0.9s ease 0.2s forwards; }
+    .foundation-box p {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.9;
+      color: var(--ink-soft);
+      margin-bottom: 1.2rem;
+    }
+    .foundation-box p:last-child { margin-bottom: 0; }
+
+    /* Foundation two-column layout */
+    .foundation-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      width: 100%;
+    }
+    .foundation-left {
+      flex: 1;
+      min-width: 0;
+    }
+    .foundation-left .foundation-box {
+      max-width: 560px;
+    }
+
+    /* Cutlery illustration */
+    .foundation-cutlery {
+      flex: 0 0 auto;
+      width: clamp(240px, 30vw, 400px);
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1.2s ease 0.5s;
+      animation: cutlery-float 4s ease-in-out infinite;
+    }
+    .foundation-cutlery.visible { opacity: 1; }
+    .foundation-cutlery svg { width: 100%; height: auto; }
+
+    @keyframes cutlery-float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+    @keyframes fork-drift {
+      0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+      50%       { transform: translateY(-6px) rotate(0.8deg); }
+    }
+    @keyframes spoon-drift {
+      0%, 100% { transform: translateY(2px) rotate(1.2deg); }
+      50%       { transform: translateY(-8px) rotate(-0.8deg); }
+    }
+    .f-plate {
+      /* no animation — static */
+    }
+    .f-fork {
+      transform-box: fill-box; transform-origin: center;
+      animation: fork-drift 3.6s ease-in-out infinite;
+    }
+    .f-spoon {
+      transform-box: fill-box; transform-origin: center;
+      animation: spoon-drift 3.5s ease-in-out infinite;
+      animation-delay: -1.8s;
+    }
+
+    /* Services */
+    #services { background: var(--cream-dark); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+      margin-top: 1rem;
+    }
+    .service-card {
+      background: var(--cream);
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      opacity: 0;
+      transition: background 0.3s ease;
+    }
+    .service-card.visible { animation: fadeSlideUp 0.7s ease forwards; }
+    .service-card:nth-child(1) { animation-delay: 0.1s; }
+    .service-card:nth-child(2) { animation-delay: 0.2s; }
+    .service-card:nth-child(3) { animation-delay: 0.3s; }
+    .service-card:nth-child(4) { animation-delay: 0.4s; }
+    .service-card:hover { background: #ebe5d8; }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--ink);
+      transition: width 0.4s ease;
+    }
+    .service-card:hover::after { width: 100%; }
+
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      opacity: 0.3;
+      margin-bottom: 1.5rem;
+    }
+    .service-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+    .service-desc {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      opacity: 0.65;
+    }
+    .service-arrow {
+      position: absolute;
+      bottom: 2rem; right: 2rem;
+      font-size: 1.4rem;
+      transition: transform 0.3s ease;
+      opacity: 0.3;
+    }
+    .service-card:hover .service-arrow { transform: translate(4px, -4px); opacity: 1; }
+
+    /* Experience */
+    #experience { background: var(--ink); color: var(--cream); }
+    #experience .section-title { color: var(--cream); }
+    #experience .section-tag { color: var(--cream); }
+
+    .exp-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .exp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(240,235,224,0.1);
+      opacity: 0;
+      cursor: none;
+      transition: padding 0.3s ease;
+    }
+    .exp-row.visible { animation: fadeSlideUp 0.7s ease forwards; }
+    .exp-row:nth-child(1) { animation-delay: 0.1s; }
+    .exp-row:nth-child(2) { animation-delay: 0.2s; }
+    .exp-row:nth-child(3) { animation-delay: 0.3s; }
+    .exp-row:nth-child(4) { animation-delay: 0.4s; }
+    .exp-row:nth-child(5) { animation-delay: 0.5s; }
+    .exp-row:hover { padding-left: 1.5rem; }
+
+    .exp-client {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1.2rem, 2vw, 1.7rem);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cream);
+    }
+    .exp-type {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.8rem;
+      opacity: 0.4;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .exp-year {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      opacity: 0.4;
+    }
+
+    /* Stats band */
+    .stats-band {
+      background: var(--ball-1);
+      padding: 4rem 8vw;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .stat-item {
+      text-align: center;
+      opacity: 0;
+    }
+    .stat-item.visible { animation: fadeSlideUp 0.7s ease forwards; }
+    .stat-item:nth-child(1) { animation-delay: 0.1s; }
+    .stat-item:nth-child(2) { animation-delay: 0.2s; }
+    .stat-item:nth-child(3) { animation-delay: 0.3s; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      color: var(--ink);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.7;
+      margin-top: 0.5rem;
+    }
+
+    /* Team */
+    #team { background: var(--cream); }
+    /* Team — 6-col grid: founders span 3, members span 2 → 2+3 layout */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-top: 3rem;
+      align-items: start;
+    }
+    .founder-card {
+      grid-column: span 3;
+      background: var(--cream-dark);
+      padding: 3.2rem 3rem;
+      border-radius: 16px;
+      border: 1.5px solid rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(48px);
+      transition: opacity 0.85s cubic-bezier(0.22,1,0.36,1), transform 0.85s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease;
+    }
+    .founder-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.10); transform: translateY(-4px); }
+    .founder-card.visible { opacity: 1; transform: translateY(0); }
+    .founder-card:nth-child(2) { transition-delay: 0.14s; }
+    .founder-role-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #a07828;
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .founder-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.8rem, 5.5vw, 6.5rem);
+      line-height: 0.88;
+      letter-spacing: 0.02em;
+      margin: 0 0 1.4rem;
+    }
+    .founder-bio {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(0.85rem, 1.15vw, 1rem);
+      line-height: 1.78;
+      color: rgba(17,17,17,0.58);
+      letter-spacing: 0.03em;
+    }
+    .team-member-card {
+      grid-column: span 2;
+      background: var(--cream-dark);
+      padding: 2.2rem 2rem;
+      border-radius: 16px;
+      border: 1.5px solid rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1.2rem;
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease;
+    }
+    .team-member-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.09); transform: translateY(-3px); }
+    .team-member-card.visible { opacity: 1; transform: translateY(0); }
+    .team-member-card:nth-child(3) { transition-delay: 0.28s; }
+    .team-member-card:nth-child(4) { transition-delay: 0.40s; }
+    .team-member-card:nth-child(5) { transition-delay: 0.52s; }
+    .team-ball { width: 54px; height: 54px; flex-shrink: 0; }
+    .team-member-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.7rem, 2.2vw, 2.4rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 0.45rem;
+    }
+    .team-member-role {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #a07828;
+      white-space: nowrap;
+    }
+
+    /* Contact */
+    #contact { background: var(--cream); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    .contact-cta {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5rem);
+      line-height: 1.05;
+      color: var(--ink);
+      opacity: 0;
+    }
+    .contact-cta.visible { animation: fadeSlideUp 0.8s ease forwards; }
+    .contact-cta em {
+      font-style: normal;
+      -webkit-text-stroke: 1.5px var(--ink);
+      color: transparent;
+    }
+
+    .contact-ig {
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .contact-ig.visible { animation: fadeSlideUp 0.8s ease 0.3s forwards; }
+    .contact-ig-handle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      color: rgba(17,17,17,0.30);
+      letter-spacing: 0.04em;
+    }
+    .btn-arrow { position: relative; z-index: 1; transition: transform 0.3s ease; }
+
+    /* Intern section */
+    .intern-section {
+      margin-top: 6rem;
+      padding-top: 4rem;
+      border-top: 1.5px solid rgba(17,17,17,0.10);
+    }
+    .intern-header { margin-bottom: 2.5rem; }
+    .intern-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #a07828;
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+    .intern-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      line-height: 0.9;
+      color: var(--ink);
+      margin: 0 0 1rem;
+    }
+    .intern-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+      color: rgba(17,17,17,0.52);
+      letter-spacing: 0.04em;
+      line-height: 1.6;
+    }
+    .btn-intern {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: var(--ink);
+      border: none;
+      border-radius: 6px;
+      padding: 1.1rem 2.4rem;
+      text-decoration: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s ease;
+    }
+    .btn-intern::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--ball-1);
+      transform: translateX(-100%);
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+    }
+    .btn-intern:hover::before { transform: translateX(0); }
+    .btn-intern:hover { color: var(--ink); }
+    .btn-intern span { position: relative; z-index: 1; }
+    .btn-intern .btn-arrow { transition: transform 0.3s ease; }
+    .btn-intern:hover .btn-arrow { transform: translate(4px, -4px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 3rem 8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+    }
+    .footer-copy {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+    .footer-balls {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .footer-ball {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      cursor: none;
+    }
+    .footer-ball:hover { transform: translateY(-4px) rotate(-15deg); }
+
+    /* ─── FLOATING BALL DECO ─── */
+    .deco-ball {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.08;
+    }
+
+    /* ─── MARQUEE ─── */
+    .marquee-section {
+      overflow: hidden;
+      background: var(--ink);
+      padding: 1.2rem 0;
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marqueeScroll 20s linear infinite;
+    }
+    .marquee-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      letter-spacing: 0.15em;
+      color: var(--cream);
+      padding: 0 3rem;
+      opacity: 0.7;
+    }
+    .marquee-dot {
+      color: var(--ball-1);
+      padding: 0 0.5rem;
+    }
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.5rem 8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      mix-blend-mode: multiply;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      text-decoration: none;
+      mix-blend-mode: normal;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease 0.5s forwards;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease 0.7s forwards;
+    }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+      opacity: 0.6;
+      transition: opacity 0.3s ease;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* ─── BALL BOUNCE ANIMATION ON HOVER ─── */
+    .bouncy {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bouncy:hover { transform: scale(1.12) translateY(-4px); }
+
+    /* ─── POOL TABLE ARENA ─── */
+    #ballArena {
+      position: relative;
+      overflow: hidden;
+      background: var(--cream);
+    }
+    #physicsCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ─── RESPONSIVE ─── */
+
+    /* Tablet landscape */
+    @media (max-width: 1024px) {
+      .hero-title { font-size: clamp(4.5rem, 11vw, 9rem); }
+      #hero { padding: 0 5vw; }
+      .hero-ball-wrap { max-width: 400px; }
+      .content-section { padding: 6rem 6vw 5rem; }
+    }
+
+    /* iPad portrait (768px) */
+    @media (max-width: 768px) {
+      #ballArena { min-height: 48vw; max-height: 56vw; }
+      .hero-ball-wrap { width: clamp(240px, 48vw, 340px); }
+    }
+
+    /* Tablet portrait */
+    @media (max-width: 860px) {
+      /* Hero: stack vertically */
+      #hero {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 7rem 7vw 4rem;
+        gap: 2.5rem;
+      }
+      .hero-ball-wrap {
+        width: clamp(220px, 55vw, 320px);
+        animation: ballRollInMobile 1.8s cubic-bezier(0.16,1,0.3,1) 0.1s forwards;
+      }
+      @keyframes ballRollInMobile {
+        0%   { transform: translateX(-110vw) rotate(-540deg); opacity: 0; }
+        60%  { opacity: 1; }
+        85%  { transform: translateX(3%) rotate(-18deg); }
+        100% { transform: translateX(0) rotate(-14deg); opacity: 1; }
+      }
+      .hero-text { padding-left: 0; align-items: center; }
+      .hero-subtitle { justify-content: center; }
+
+      /* Nav menu: stack */
+      #nav-menu { grid-template-columns: 1fr; }
+      #ballArena { min-height: 55vw; max-height: 65vh; }
+      .nav-left { padding: 4rem 8vw; gap: 2rem; }
+      .nav-ball { width: 60px; height: 60px; }
+
+      /* Nav links: hide on mobile */
+      .nav-links { display: none; }
+      nav { padding: 1rem 5vw; }
+
+      /* Services */
+      .services-grid { grid-template-columns: 1fr 1fr; }
+
+      /* Stats */
+      .stats-band { grid-template-columns: 1fr 1fr 1fr; gap: 1rem; padding: 3rem 6vw; }
+
+      /* Experience */
+      .exp-client { font-size: 1rem; }
+
+      /* Foundation */
+      .foundation-inner { flex-direction: column; }
+      .foundation-cutlery { width: clamp(180px, 50vw, 280px); order: -1; }
+
+      /* Team */
+      /* Team: founders full-width stack, members 3-across */
+      .founder-card { grid-column: span 6; }
+      .team-member-card { grid-column: span 2; }
+
+      /* Contact */
+      .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .contact-cta { font-size: clamp(2.5rem, 8vw, 4rem); }
+
+      /* Content sections */
+      .content-section { padding: 5rem 6vw 4rem; }
+
+      /* Footer */
+      footer { flex-direction: column; align-items: flex-start; gap: 1.2rem; padding: 2.5rem 6vw; }
+    }
+
+    /* Mobile */
+    @media (max-width: 540px) {
+      /* Team: all full-width on mobile */
+      .founder-card { grid-column: span 6; }
+      .team-member-card { grid-column: span 6; }
+      .team-member-role { white-space: normal; }
+
+      /* Pool table — taller arena for better ball visibility */
+      #ballArena { min-height: 68vw; max-height: 75vw; }
+
+      /* Hero */
+      .hero-ball-wrap { width: clamp(180px, 70vw, 260px); }
+      .hero-title { font-size: clamp(3.8rem, 18vw, 6rem); }
+      #hero { padding: 6rem 5vw 3rem; gap: 2rem; }
+
+      /* Nav items */
+      .nav-left { padding: 3rem 5vw; gap: 1.6rem; }
+      .nav-ball { width: 52px; height: 52px; }
+      .nav-label { font-size: 1.2rem; letter-spacing: 0.08em; }
+      .nav-item { gap: 1.2rem; }
+
+      /* Services */
+      .services-grid { grid-template-columns: 1fr; gap: 2px; }
+
+      /* Stats */
+      .stats-band { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+
+      /* Section titles */
+      .section-title { font-size: clamp(2.8rem, 13vw, 5rem); }
+      .section-ball { width: 48px; height: 48px; }
+      .section-header { gap: 1.2rem; margin-bottom: 2.5rem; }
+
+      /* Experience rows */
+      .exp-row { padding: 1.5rem 0; }
+      .exp-client { font-size: 0.95rem; }
+
+      /* Contact */
+      .contact-cta { font-size: clamp(2.2rem, 10vw, 3.5rem); }
+
+      /* Foundation */
+      .foundation-box { padding: 1.8rem; }
+      .foundation-box p { font-size: 0.78rem; }
+      .foundation-inner { flex-direction: column; gap: 1.6rem; }
+      .foundation-cutlery { width: clamp(160px, 50vw, 230px); order: -1; }
+
+      /* Footer */
+      footer { padding: 2rem 5vw; }
+      .footer-brand { font-size: 1.4rem; }
+      .footer-balls { gap: 0.5rem; }
+      .footer-ball { width: 22px; height: 22px; }
+
+      /* Marquee */
+      .marquee-text { font-size: 0.85rem; padding: 0 1.5rem; }
+    }
+
+    /* Large phones — iPhone 14 Pro Max, Galaxy S23 Ultra (430px) */
+    @media (max-width: 430px) {
+      #ballArena { min-height: 70vw; max-height: 78vw; }
+      .hero-title { font-size: clamp(3.6rem, 17vw, 5.5rem); }
+      .nav-label { font-size: 1.15rem; }
+      .nav-ball { width: 54px; height: 54px; }
+      .contact-cta { font-size: clamp(2rem, 9.5vw, 3rem); }
+    }
+
+    /* Standard phones — iPhone 14/13/12, Galaxy S23 (≤390px) */
+    @media (max-width: 390px) {
+      #ballArena { min-height: 72vw; max-height: 80vw; }
+      .hero-title { font-size: clamp(3.5rem, 16.5vw, 5rem); }
+      .service-card { padding: 2.2rem 1.8rem; }
+    }
+
+    /* Small phones — iPhone SE, Galaxy A-series (≤375px) */
+    @media (max-width: 375px) {
+      .hero-title { font-size: 3.4rem; }
+      .nav-label { font-size: 1rem; }
+      .nav-ball { width: 48px; height: 48px; }
+      #ballArena { min-height: 74vw; }
+    }
+
+    /* Very small screens — ≤320px */
+    @media (max-width: 320px) {
+      .hero-title { font-size: 2.9rem; }
+      .hero-ball-wrap { width: clamp(140px, 65vw, 200px); }
+      .nav-ball { width: 40px; height: 40px; }
+      .nav-label { font-size: 0.9rem; }
+      #ballArena { min-height: 78vw; }
+      .content-section { padding: 4rem 4vw 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav>
+    <a href="#hero" class="nav-logo">ATE Studio</a>
+    <ul class="nav-links">
+      <li><a href="#foundation">Story</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#experience">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section id="hero">
+    <!-- subtle bg texture blobs -->
+    <div class="deco-ball" style="width:260px;height:260px;background:var(--cream-dark);top:-60px;right:-40px;opacity:0.5;"></div>
+    <div class="deco-ball" style="width:140px;height:140px;background:var(--cream-dark);bottom:8%;left:-30px;opacity:0.4;"></div>
+
+    <!-- ── 8-BALL  (flat illustrated SVG, exactly like the reference) ── -->
+    <div class="hero-ball-wrap" id="heroBall">
+      <img src="Ate_logo_final.PNG" alt="ATE Studio 8-ball" class="hero-ball-img" />
+    </div>
+
+    <!-- ── BRAND TEXT ── -->
+    <div class="hero-text">
+      <div class="hero-title">ATE<br>STUDIO<sup>®</sup></div>
+      <div class="hero-subtitle">
+        <!-- 8-ball brand mark -->
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="16" cy="16" r="7" fill="currentColor" opacity="0.12"/>
+          <circle cx="16" cy="16" r="7" stroke="currentColor" stroke-width="1.2"/>
+          <text x="16" y="20" text-anchor="middle" font-family="serif" font-size="9" font-weight="700" fill="currentColor">8</text>
+        </svg>
+        A&nbsp; C R E A T I V E &nbsp;A G E N C Y
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ─── MARQUEE ─── -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <span class="marquee-text">Brand Identity <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Campaign Strategy <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Digital First <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Creative Direction <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">ATE Studio <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Brand Identity <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Campaign Strategy <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Digital First <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">Creative Direction <span class="marquee-dot">●</span></span>
+      <span class="marquee-text">ATE Studio <span class="marquee-dot">●</span></span>
+    </div>
+  </div>
+
+  <!-- ─── NAV MENU ─── -->
+  <section id="nav-menu">
+    <div class="nav-left">
+      <div class="nav-left-label">Navigate</div>
+      <a href="#foundation" class="nav-item">
+        <div class="pool-ball nav-ball nav-ball-1">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1.6rem;">1</div>
+        </div>
+        <div class="nav-label-wrap">
+          <div class="nav-label">Foundation Story</div>
+        </div>
+      </a>
+      <a href="#services" class="nav-item">
+        <div class="pool-ball nav-ball nav-ball-2">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1.6rem;">2</div>
+        </div>
+        <div class="nav-label-wrap">
+          <div class="nav-label">Services</div>
+        </div>
+      </a>
+      <a href="#team" class="nav-item">
+        <div class="pool-ball nav-ball nav-ball-3">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1.6rem;">3</div>
+        </div>
+        <div class="nav-label-wrap">
+          <div class="nav-label">The Team</div>
+        </div>
+      </a>
+      <a href="#experience" class="nav-item">
+        <div class="pool-ball nav-ball nav-ball-4">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1.6rem;">4</div>
+        </div>
+        <div class="nav-label-wrap">
+          <div class="nav-label">Experience</div>
+        </div>
+      </a>
+      <a href="#contact" class="nav-item">
+        <div class="pool-ball nav-ball nav-ball-5">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1.6rem;">5</div>
+        </div>
+        <div class="nav-label-wrap">
+          <div class="nav-label">Contact Us</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="nav-right" id="ballArena">
+      <canvas id="physicsCanvas"></canvas>
+    </div>
+  </section>
+
+  <!-- ─── FOUNDATION STORY ─── -->
+  <section id="foundation" class="content-section">
+    <div class="deco-ball" style="width:400px;height:400px;background:var(--ball-1);top:-120px;right:-100px;"></div>
+
+    <div class="foundation-inner">
+      <div class="foundation-left">
+        <div class="section-header">
+          <div class="pool-ball section-ball nav-ball-1 bouncy">
+            <div class="ball-label" style="width:52%;height:52%;font-size:1.2rem;">1</div>
+          </div>
+          <h2 class="section-title">Foundation<br>Story</h2>
+        </div>
+
+        <p class="section-tag">About Us</p>
+
+        <div class="foundation-box">
+          <p>ATE Studio was born from a shared dream of eight design students who believed creativity works best when it's backed by strategy. Led by Parisha Jain, who brings 4+ years of marketing experience and strong business insight, the team came together to turn classroom collaboration into a real-world creative studio.</p>
+          <p>Today, ATE Studio is powered by young, digital-first minds who bring bold ideas, fresh thinking and genuine passion to every project. We don't just run campaigns — we tell stories, build brands and create experiences that people remember.</p>
+        </div>
+      </div>
+
+      <!-- Cutlery illustration — represents the "eat" side of ATE -->
+      <div class="foundation-cutlery" aria-hidden="true">
+        <svg viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Plate gradients -->
+            <radialGradient id="fnd-pg1" cx="42%" cy="36%" r="60%">
+              <stop offset="0%"   stop-color="#fefcf8"/>
+              <stop offset="60%"  stop-color="#f0ebe0"/>
+              <stop offset="100%" stop-color="#d4ccba"/>
+            </radialGradient>
+            <radialGradient id="fnd-pg2" cx="40%" cy="34%" r="65%">
+              <stop offset="0%"   stop-color="#f8f5ee"/>
+              <stop offset="100%" stop-color="#e2d8c8"/>
+            </radialGradient>
+            <!-- Fork silver: userSpaceOnUse so gradient spans full fork tine area evenly -->
+            <linearGradient id="fnd-fork-silver" gradientUnits="userSpaceOnUse" x1="72" y1="0" x2="108" y2="0">
+              <stop offset="0%"   stop-color="#5a5a5a"/>
+              <stop offset="25%"  stop-color="#b8b8b8"/>
+              <stop offset="52%"  stop-color="#e8e8e8"/>
+              <stop offset="78%"  stop-color="#c0c0c0"/>
+              <stop offset="100%" stop-color="#686868"/>
+            </linearGradient>
+            <!-- Spoon silver: userSpaceOnUse spanning spoon neck/bowl area -->
+            <linearGradient id="fnd-silver" gradientUnits="userSpaceOnUse" x1="151" y1="0" x2="193" y2="0">
+              <stop offset="0%"   stop-color="#5a5a5a"/>
+              <stop offset="25%"  stop-color="#b0b0b0"/>
+              <stop offset="50%"  stop-color="#e2e2e2"/>
+              <stop offset="78%"  stop-color="#b8b8b8"/>
+              <stop offset="100%" stop-color="#686868"/>
+            </linearGradient>
+            <!-- Spoon bowl -->
+            <linearGradient id="fnd-bowl" gradientUnits="userSpaceOnUse" x1="151" y1="0" x2="193" y2="0">
+              <stop offset="0%"   stop-color="#626262"/>
+              <stop offset="30%"  stop-color="#b4b4b4"/>
+              <stop offset="55%"  stop-color="#dedede"/>
+              <stop offset="80%"  stop-color="#b0b0b0"/>
+              <stop offset="100%" stop-color="#6e6e6e"/>
+            </linearGradient>
+            <!-- Dark walnut handle -->
+            <linearGradient id="fnd-wood" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%"   stop-color="#160d05"/>
+              <stop offset="28%"  stop-color="#3c2210"/>
+              <stop offset="55%"  stop-color="#2e1a0c"/>
+              <stop offset="100%" stop-color="#110a03"/>
+            </linearGradient>
+            <!-- Wood highlight -->
+            <linearGradient id="fnd-wood-hi" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%"   stop-color="rgba(255,255,255,0)"/>
+              <stop offset="40%"  stop-color="rgba(255,255,255,0.12)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+            <!-- Drop shadow for cutlery -->
+            <filter id="fnd-shadow" x="-25%" y="-15%" width="150%" height="130%">
+              <feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.18"/>
+            </filter>
+            <!-- Plate shadow -->
+            <filter id="fnd-plate-shadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.13"/>
+            </filter>
+          </defs>
+
+          <!-- ── PLATE ── -->
+          <g class="f-plate" filter="url(#fnd-plate-shadow)">
+            <!-- Outer rim -->
+            <circle cx="130" cy="172" r="106" fill="url(#fnd-pg1)" stroke="#c8bfad" stroke-width="2"/>
+            <!-- First inner ring -->
+            <circle cx="130" cy="172" r="96"  fill="none" stroke="#d8d0be" stroke-width="1.6"/>
+            <!-- Second inner ring -->
+            <circle cx="130" cy="172" r="85"  fill="none" stroke="#e0d8c8" stroke-width="1"/>
+            <!-- Well (slightly different tone) -->
+            <circle cx="130" cy="172" r="74"  fill="url(#fnd-pg2)"/>
+            <!-- Specular highlight -->
+            <ellipse cx="108" cy="148" rx="26" ry="15" fill="rgba(255,255,255,0.48)" transform="rotate(-18,108,148)"/>
+          </g>
+
+          <!-- ── FORK (centered at x=90) ── -->
+          <!-- Tines: 4 × 5px wide, 4.5px gap → total 33.5px, x=73 to x=106.5, center=89.75≈90 -->
+          <g class="f-fork" filter="url(#fnd-shadow)">
+            <!-- 4 TINES: clean rects, slightly rounded tips, proper even spacing -->
+            <rect x="73"    y="28" width="5" height="90" rx="2.5" fill="url(#fnd-fork-silver)"/>
+            <rect x="82.5"  y="28" width="5" height="90" rx="2.5" fill="url(#fnd-fork-silver)"/>
+            <rect x="92"    y="28" width="5" height="90" rx="2.5" fill="url(#fnd-fork-silver)"/>
+            <rect x="101.5" y="28" width="5" height="90" rx="2.5" fill="url(#fnd-fork-silver)"/>
+
+            <!-- TINE BASE: trapezoidal bridge connecting all 4 tines to shank -->
+            <rect x="72" y="116" width="36" height="18" rx="2.5" fill="url(#fnd-fork-silver)"/>
+
+            <!-- SHANK: slim neck from tine base down to collar -->
+            <rect x="84.5" y="132" width="11" height="52" rx="3.5" fill="url(#fnd-fork-silver)"/>
+
+            <!-- COLLAR: dark band at wood-metal junction -->
+            <rect x="83" y="183" width="14" height="9" rx="2.5" fill="#2a2a2a"/>
+
+            <!-- HANDLE: dark walnut -->
+            <rect x="82.5" y="190" width="15" height="130" rx="7.5" fill="url(#fnd-wood)"/>
+            <rect x="86"   y="196" width="4"  height="116" rx="2"   fill="url(#fnd-wood-hi)"/>
+            <line x1="83"  y1="218" x2="97"  y2="220" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+            <line x1="83"  y1="246" x2="97"  y2="248" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+            <line x1="83"  y1="274" x2="97"  y2="276" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+            <line x1="83"  y1="302" x2="97"  y2="304" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+
+            <!-- Center sheen line -->
+            <line x1="90.5" y1="30" x2="90" y2="183" stroke="rgba(255,255,255,0.20)" stroke-width="0.8"/>
+          </g>
+
+          <!-- ── SPOON (centered at x=172, same handle as fork) ── -->
+          <g class="f-spoon" filter="url(#fnd-shadow)">
+            <!-- HANDLE: identical to fork handle -->
+            <rect x="164.5" y="190" width="15" height="130" rx="7.5" fill="url(#fnd-wood)"/>
+            <rect x="168"   y="196" width="4"  height="116" rx="2"   fill="url(#fnd-wood-hi)"/>
+            <line x1="165"  y1="220" x2="179"  y2="222" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+            <line x1="165"  y1="248" x2="179"  y2="250" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+            <line x1="165"  y1="276" x2="179"  y2="278" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+            <line x1="165"  y1="304" x2="179"  y2="306" stroke="rgba(0,0,0,0.07)" stroke-width="0.7"/>
+
+            <!-- COLLAR -->
+            <rect x="166" y="183" width="12" height="9" rx="2" fill="#282828"/>
+
+            <!-- NECK: smooth quadratic taper — wide at handle, tapers to a point
+                 at the bowl's bottom pole (172,115). Bowl is drawn ON TOP to cover the join. -->
+            <path d="M167,192 Q167,153 170.5,115 L173.5,115 Q177,153 177,192 Z"
+                  fill="url(#fnd-silver)"/>
+
+            <!-- BOWL: drawn after neck so it sits on top, hiding the join -->
+            <ellipse cx="172" cy="82" rx="21" ry="33" fill="url(#fnd-bowl)"/>
+            <!-- Bowl concave depth -->
+            <ellipse cx="172" cy="86" rx="15" ry="24" fill="rgba(0,0,0,0.09)"/>
+            <!-- Primary specular highlight -->
+            <ellipse cx="163" cy="68" rx="7" ry="11" fill="rgba(255,255,255,0.50)" transform="rotate(-10,163,68)"/>
+            <!-- Secondary sheen -->
+            <ellipse cx="177" cy="94" rx="3" ry="6"  fill="rgba(255,255,255,0.18)" transform="rotate(8,177,94)"/>
+
+            <!-- Sheen line down neck -->
+            <line x1="172" y1="115" x2="172" y2="185" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+          </g>
+        </svg>
+      </div>
+
+    </div><!-- /foundation-inner -->
+  </section>
+
+  <!-- ─── SERVICES ─── -->
+  <section id="services" class="content-section" style="padding-bottom: 0;">
+    <div class="section-header">
+      <div class="pool-ball section-ball nav-ball-2 bouncy">
+        <div class="ball-label" style="width:52%;height:52%;font-size:1.2rem;">2</div>
+      </div>
+      <h2 class="section-title">Services</h2>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <div class="service-name">Brand Identity</div>
+        <p class="service-desc">Crafting visual identities that speak louder than words. Logos, color systems, typography, and brand guidelines.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <div class="service-name">Campaign Strategy</div>
+        <p class="service-desc">Full-funnel marketing campaigns built on data, driven by creativity. From concept to conversion.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <div class="service-name">Digital Content</div>
+        <p class="service-desc">Social media, reels, shoots — content that stops the scroll and starts conversations across every platform.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <div class="service-name">Creative Direction</div>
+        <p class="service-desc">Overarching creative vision for shoots, campaigns, and launches. We shape the look, feel, and narrative.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── STATS BAND ─── -->
+  <div class="stats-band">
+    <div class="stat-item">
+      <div class="stat-num" data-count="8">0</div>
+      <div class="stat-label">Creative Minds</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="4">0</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="30">0</div>
+      <div class="stat-label">Projects Delivered</div>
+    </div>
+  </div>
+
+  <!-- ─── TEAM ─── -->
+  <section id="team" class="content-section">
+    <div class="deco-ball" style="width:340px;height:340px;background:var(--ball-1);opacity:0.18;top:-100px;left:-80px;"></div>
+
+    <div class="section-header">
+      <div class="pool-ball section-ball bouncy" style="background:radial-gradient(circle at 36% 32%, #6dcf88, #28a855 55%, #0e6e30 100%); width:60px; height:60px;">
+        <div class="ball-label" style="width:52%;height:52%;font-size:1.2rem;">3</div>
+      </div>
+      <h2 class="section-title">The Team</h2>
+    </div>
+    <p class="section-tag">Who We Are</p>
+
+    <!-- All 5 in one row -->
+    <div class="team-grid">
+      <div class="founder-card">
+        <span class="founder-role-tag">Co-Founder</span>
+        <h3 class="founder-name">Anshda<br>Raj</h3>
+        <p class="founder-bio">Brand and content strategy. Turns insight into work that ships, across identity, campaigns, and the deck that closes the room.</p>
+      </div>
+      <div class="founder-card">
+        <span class="founder-role-tag">Co-Founder</span>
+        <h3 class="founder-name">Parisha<br>Jain</h3>
+        <p class="founder-bio">4+ years of marketing and sharp business sense. Holds the line between a beautiful idea and a result a client can bank.</p>
+      </div>
+      <div class="team-member-card">
+        <div class="pool-ball team-ball bouncy" style="background:radial-gradient(circle at 38% 32%, #ffe066, #f5c518 55%, #c8980a 100%);">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1rem;">1</div>
+        </div>
+        <div class="team-member-name">Saurabh</div>
+        <div class="team-member-role">Photography Wizard</div>
+      </div>
+      <div class="team-member-card">
+        <div class="pool-ball team-ball bouncy" style="background:radial-gradient(circle at 36% 32%, #5b9cf6, #1e5dbc 55%, #0e3580 100%);">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1rem;">2</div>
+        </div>
+        <div class="team-member-name">Bhavik</div>
+        <div class="team-member-role">Video Scientist</div>
+      </div>
+      <div class="team-member-card">
+        <div class="pool-ball team-ball bouncy" style="background:radial-gradient(circle at 36% 32%, #e87ab8, #cc4b8a 55%, #8a2060 100%);">
+          <div class="ball-label" style="width:52%;height:52%;font-size:1rem;">3</div>
+        </div>
+        <div class="team-member-name">Swayam</div>
+        <div class="team-member-role">Website Mafia</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── EXPERIENCE ─── -->
+  <section id="experience" class="content-section">
+    <div class="section-header">
+      <div class="pool-ball section-ball nav-ball-3 bouncy" style="background:radial-gradient(circle at 38% 32%, #e87ab8, #cc4b8a 55%, #8a2060 100%);">
+        <div class="ball-label" style="width:52%;height:52%;font-size:1.2rem;">3</div>
+      </div>
+      <h2 class="section-title" style="color:var(--cream);">Experience</h2>
+    </div>
+
+    <p class="section-tag">Our Work</p>
+
+    <div class="exp-items">
+      <div class="exp-row">
+        <div>
+          <div class="exp-client">Tasty Bakes Co.</div>
+          <div class="exp-type">Brand Identity + Social</div>
+        </div>
+        <div class="exp-year">2024</div>
+      </div>
+      <div class="exp-row">
+        <div>
+          <div class="exp-client">Sip & Savour</div>
+          <div class="exp-type">Campaign Strategy</div>
+        </div>
+        <div class="exp-year">2024</div>
+      </div>
+      <div class="exp-row">
+        <div>
+          <div class="exp-client">Urban Plate</div>
+          <div class="exp-type">Creative Direction + Shoot</div>
+        </div>
+        <div class="exp-year">2023</div>
+      </div>
+      <div class="exp-row">
+        <div>
+          <div class="exp-client">Harvest Kitchen</div>
+          <div class="exp-type">Digital Content</div>
+        </div>
+        <div class="exp-year">2023</div>
+      </div>
+      <div class="exp-row">
+        <div>
+          <div class="exp-client">Brew House</div>
+          <div class="exp-type">Full Brand Overhaul</div>
+        </div>
+        <div class="exp-year">2022</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CONTACT ─── -->
+  <section id="contact" class="content-section">
+    <div class="deco-ball" style="width:350px;height:350px;background:var(--ball-4);bottom:-80px;right:-60px;"></div>
+
+    <div class="section-header">
+      <div class="pool-ball section-ball nav-ball-4 bouncy">
+        <div class="ball-label" style="width:52%;height:52%;font-size:1.2rem;">4</div>
+      </div>
+      <h2 class="section-title">Contact Us</h2>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-cta">
+        Let's Build<br><em>Something</em><br>Great.
+      </div>
+
+      <div class="contact-ig">
+        <p class="contact-ig-handle">@ate.studio.co</p>
+        <a href="https://www.instagram.com/ate.studio.co/" target="_blank" rel="noopener noreferrer" class="btn-intern">
+          <span>Follow on Instagram</span>
+          <span class="btn-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Intern Applications -->
+    <div class="intern-section">
+      <div class="intern-header">
+        <span class="intern-tag">Open Positions</span>
+        <h3 class="intern-title">Join the Studio</h3>
+        <p class="intern-sub">Think you've got something? Apply below and let's find out.</p>
+      </div>
+      <a href="https://tally.so/r/yPzrpx" target="_blank" rel="noopener noreferrer" class="btn-intern">
+        <span>Apply Now</span>
+        <span class="btn-arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-brand">ATE Studio</div>
+    <div class="footer-copy">© 2024 ATE Studio. A Creative Agency.</div>
+    <div class="footer-balls">
+      <div class="pool-ball footer-ball" style="background:radial-gradient(circle at 38% 32%,#ffe066,#f5c518 55%,#c8980a 100%);">
+        <div class="ball-label" style="width:52%;height:52%;font-size:0.6rem;">1</div>
+      </div>
+      <div class="pool-ball footer-ball" style="background:radial-gradient(circle at 38% 32%,#4a70c8,#1b3d78 55%,#0d1f45 100%);">
+        <div class="ball-label" style="width:52%;height:52%;font-size:0.6rem;">2</div>
+      </div>
+      <div class="pool-ball footer-ball" style="background:radial-gradient(circle at 38% 32%,#e87ab8,#cc4b8a 55%,#8a2060 100%);">
+        <div class="ball-label" style="width:52%;height:52%;font-size:0.6rem;">3</div>
+      </div>
+      <div class="pool-ball footer-ball" style="background:radial-gradient(circle at 38% 32%,#c84258,#8b1a28 55%,#4a0a14 100%);">
+        <div class="ball-label" style="width:52%;height:52%;font-size:0.6rem;">4</div>
+      </div>
+      <div class="pool-ball footer-ball" style="background:radial-gradient(circle at 38% 32%,#3a3a3a,#111 55%,#050505 100%);">
+        <div class="ball-label" style="width:52%;height:52%;font-size:0.6rem;background:var(--ball-1);">8</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── CURSOR ───
+    const cursor = document.getElementById('cursor');
+    let mx = 0, my = 0, cx = 0, cy = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cx += (mx - cx) * 0.15;
+      cy += (my - cy) * 0.15;
+      cursor.style.left = cx + 'px';
+      cursor.style.top  = cy + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('a, button, .nav-item, .service-card, .footer-ball, .bouncy, input, textarea')
+      .forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+      });
+
+    // ─── SCROLL REVEAL ───
+    const revealTargets = '.nav-item, .section-header, .foundation-box, .service-card, .exp-row, .stat-item, .contact-cta, .contact-ig, .cutlery-item, .founder-card, .team-member-card';
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll(revealTargets).forEach(el => revealObserver.observe(el));
+
+    // fallback: if observer never fires (e.g. prerender), show everything after 3s
+    setTimeout(() => {
+      document.querySelectorAll(revealTargets).forEach(el => el.classList.add('visible'));
+    }, 3000);
+
+    // ─── FOUNDATION DECO BALL ───
+    const foundDeco = document.querySelector('.foundation-cutlery');
+    if (foundDeco) {
+      const decoObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) foundDeco.classList.add('visible');
+        });
+      }, { threshold: 0.15 });
+      decoObs.observe(foundDeco);
+    }
+
+    // ─── COUNTER ANIMATION ───
+    function animateCount(el, target, duration = 1200) {
+      let start = 0;
+      const step = timestamp => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(ease * target) + (progress < 1 ? '' : '+');
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    const statObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const nums = entry.target.querySelectorAll('[data-count]');
+          nums.forEach(n => animateCount(n, parseInt(n.dataset.count)));
+          statObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.stats-band').forEach(el => statObserver.observe(el));
+
+    // ─── PARALLAX DECO BALLS ───
+    window.addEventListener('scroll', () => {
+      const sy = window.scrollY;
+      document.querySelectorAll('.deco-ball').forEach((b, i) => {
+        const speed = i % 2 === 0 ? 0.08 : -0.06;
+        b.style.transform = `translateY(${sy * speed}px)`;
+      });
+    });
+
+    // ─── HERO BALL: switch to settled float after roll ends ───
+    const heroBallEl = document.getElementById('heroBall');
+    if (heroBallEl) {
+      // 0.1s delay + 2.2s animation = 2.3s; add 0.15s buffer
+      setTimeout(() => heroBallEl.classList.add('settled'), 2450);
+    }
+
+// ─── POOL BREAK SCENE ───
+    (function () {
+      const arena  = document.getElementById('ballArena');
+      const canvas = document.getElementById('physicsCanvas');
+      if (!arena || !canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let W, H, TBL, balls, raf;
+
+      // ── Ball definitions ──────────────────────────────────────────────────
+      const BALL_COLORS = {
+        1:  '#f5c518', 2:  '#1b3d78', 3:  '#cc2200', 4:  '#7a1a78',
+        5:  '#e07820', 6:  '#1e6e38', 7:  '#8b1a28', 8:  '#111111',
+        9:  '#f5c518', 10: '#1b3d78', 11: '#cc2200', 12: '#7a1a78',
+        13: '#e07820', 14: '#1e6e38', 15: '#8b1a28',
+      };
+      // standard rack order: 1=apex, 8=center, alternating solids/stripes on edges
+      const RACK_ORDER = [1, 2, 9, 3, 8, 10, 4, 11, 12, 5, 6, 13, 14, 15, 7];
+
+      // ── Cue state ─────────────────────────────────────────────────────────
+      const CUE = { pullback: 0, maxPullback: 0, struck: false, fadeOut: 1.0, impactFlash: 0, strikeX: 0, strikeY: 0 };
+
+      // ── Scroll velocity tracker (for break speed) ─────────────────────────
+      let _scrollV = 0, _lastSY = window.scrollY, _lastST = performance.now();
+      window.addEventListener('scroll', () => {
+        const now = performance.now(), dt = now - _lastST;
+        if (dt >= 10) {
+          const v = Math.abs(window.scrollY - _lastSY) / dt;
+          _scrollV = _scrollV * 0.60 + v * 0.40;  // exponential moving average
+          _lastSY = window.scrollY; _lastST = now;
+        }
+      }, { passive: true });
+
+      // ── Helpers ───────────────────────────────────────────────────────────
+      function adj(hex, d) {
+        const n = parseInt(hex.replace('#',''), 16);
+        const clamp = v => Math.max(0, Math.min(255, v));
+        return `rgb(${clamp((n>>16)+d)},${clamp(((n>>8)&255)+d)},${clamp((n&255)+d)})`;
+      }
+      function isLight(hex) {
+        const n = parseInt(hex.replace('#',''), 16);
+        return 0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255) > 130;
+      }
+      function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x+r, y);
+        ctx.arcTo(x+w,y, x+w,y+h, r);
+        ctx.arcTo(x+w,y+h, x,y+h, r);
+        ctx.arcTo(x,y+h, x,y, r);
+        ctx.arcTo(x,y, x+w,y, r);
+        ctx.closePath();
+      }
+
+      // ── Geometry setup ────────────────────────────────────────────────────
+      function initTable() {
+        // Left margin sized so the full cue shaft is always visible
+        const pL = W * 0.30, pRm = W * 0.03;
+        const tw = W - pL - pRm;
+        const th = tw * 0.505;
+        const tx = pL, ty = (H - th) / 2;
+        const rail  = tw * 0.042;
+        const fw    = tw - rail * 2;
+        const fh    = th - rail * 2;
+        const r_b   = fw * 0.0278;          // ball radius
+        const pR    = rail * 0.88;          // pocket fits within rail depth
+        const detectR = r_b * 2.0;          // physics sinking threshold
+        TBL = { x:tx, y:ty, w:tw, h:th,
+                fx:tx+rail, fy:ty+rail,
+                fw, fh,
+                rail, pR, detectR };
+      }
+
+      function initBalls() {
+        const r   = TBL.fw * 0.0278;
+        const gap = r * 2.055;
+        const cbX = TBL.fx + TBL.fw * 0.30;   // shifted right for cue visibility
+        const cbY = TBL.fy + TBL.fh * 0.5;
+        const apX = TBL.fx + TBL.fw * 0.715;
+        const apY = TBL.fy + TBL.fh * 0.5;
+
+        balls = [{
+          n:0, color:'#f0ede6', stripe:false,
+          x:cbX, y:cbY, vx:0, vy:0, r,
+          pocketed:false, sinking:false, px:0, py:0, origR:r,
+        }];
+
+        let idx = 0;
+        for (let row = 0; row < 5; row++) {
+          for (let col = 0; col <= row; col++) {
+            const num = RACK_ORDER[idx++];
+            balls.push({
+              n:num, color:BALL_COLORS[num], stripe:num >= 9,
+              x: apX + row * gap,
+              y: apY + (col - row * 0.5) * gap,
+              vx:0, vy:0, r,
+              pocketed:false, sinking:false, px:0, py:0, origR:r,
+            });
+          }
+        }
+        CUE.maxPullback = r * 5;   // keep cue shaft visible during pullback
+        CUE.pullback = 0;
+        CUE.struck = false;
+        CUE.fadeOut = 1.0;
+        CUE.strikeX = 0;
+        CUE.strikeY = 0;
+      }
+
+      function resize() {
+        W = canvas.width  = arena.offsetWidth;
+        H = canvas.height = arena.offsetHeight;
+        initTable();
+        initBalls();
+      }
+
+      // ── Pocket positions ──────────────────────────────────────────────────
+      function getPockets() {
+        const {fx, fy, fw, fh} = TBL;
+        return [
+          {x:fx,       y:fy     },   // top-left corner
+          {x:fx+fw/2,  y:fy     },   // top-center side
+          {x:fx+fw,    y:fy     },   // top-right corner
+          {x:fx,       y:fy+fh  },   // bottom-left corner
+          {x:fx+fw/2,  y:fy+fh  },   // bottom-center side
+          {x:fx+fw,    y:fy+fh  },   // bottom-right corner
+        ];
+      }
+
+      // ── Draw table ────────────────────────────────────────────────────────
+      function drawTable() {
+        const {x,y,w,h,fx,fy,fw,fh,rail,pR} = TBL;
+
+        // Table shadow
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.32)';
+        ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+        const wg = ctx.createLinearGradient(x, y, x, y+h);
+        wg.addColorStop(0,   '#7a4215');
+        wg.addColorStop(0.35,'#9a5820');
+        wg.addColorStop(0.65,'#865015');
+        wg.addColorStop(1,   '#5a3008');
+        ctx.fillStyle = wg;
+        rrect(x, y, w, h, rail * 0.5);
+        ctx.fill();
+        ctx.restore();
+
+        // Pocket holes — drawn BEFORE the felt so the green cloth naturally
+        // clips their inner portion, leaving only the rail-side arc visible
+        const ps = getPockets();
+        ps.forEach(p => {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = pR * 1.2;
+          const pg = ctx.createRadialGradient(p.x - pR*0.12, p.y - pR*0.12, 0, p.x, p.y, pR);
+          pg.addColorStop(0,   '#060606');
+          pg.addColorStop(0.5, '#0f0a04');
+          pg.addColorStop(1,   '#251500');
+          ctx.beginPath(); ctx.arc(p.x, p.y, pR, 0, Math.PI*2);
+          ctx.fillStyle = pg; ctx.fill();
+          ctx.restore();
+          // Leather-edge rim detail
+          ctx.beginPath(); ctx.arc(p.x, p.y, pR, 0, Math.PI*2);
+          ctx.strokeStyle = 'rgba(90,50,10,0.55)'; ctx.lineWidth = 1.8; ctx.stroke();
+        });
+
+        // Pocket glow — when a ball is sinking, that pocket lights up
+        if (balls) {
+          ps.forEach(p => {
+            const hasSinker = balls.some(b => b.sinking && Math.hypot(b.px - p.x, b.py - p.y) < 6);
+            if (hasSinker) {
+              ctx.save();
+              ctx.shadowColor = 'rgba(255,190,40,0.95)'; ctx.shadowBlur = pR * 3;
+              ctx.beginPath(); ctx.arc(p.x, p.y, pR * 0.35, 0, Math.PI*2);
+              ctx.fillStyle = 'rgba(255,160,0,0.35)'; ctx.fill();
+              ctx.restore();
+            }
+          });
+        }
+
+        // Felt
+        const fg = ctx.createRadialGradient(fx+fw/2, fy+fh/2, fw*0.05, fx+fw/2, fy+fh/2, Math.max(fw,fh)*0.75);
+        fg.addColorStop(0,   '#329050');
+        fg.addColorStop(0.55,'#276838');
+        fg.addColorStop(1,   '#1c4c28');
+        ctx.fillStyle = fg;
+        ctx.fillRect(fx, fy, fw, fh);
+
+        // Felt edge shadow (top rail)
+        const es = ctx.createLinearGradient(fx, fy, fx, fy+fh*0.09);
+        es.addColorStop(0, 'rgba(0,0,0,0.22)');
+        es.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = es; ctx.fillRect(fx, fy, fw, fh*0.09);
+
+        // Felt edge shadow (left rail)
+        const els = ctx.createLinearGradient(fx, fy, fx+fw*0.05, fy);
+        els.addColorStop(0, 'rgba(0,0,0,0.15)');
+        els.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = els; ctx.fillRect(fx, fy, fw*0.05, fh);
+
+        // Spots
+        [[0.255,0.5],[0.5,0.5],[0.715,0.5]].forEach(([fx2,fy2]) => {
+          ctx.beginPath();
+          ctx.arc(TBL.fx+TBL.fw*fx2, TBL.fy+TBL.fh*fy2, 2.5, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill();
+        });
+
+        // Baulk line
+        ctx.save();
+        ctx.setLineDash([5, 9]);
+        ctx.beginPath();
+        ctx.moveTo(fx+fw*0.255, fy+8);
+        ctx.lineTo(fx+fw*0.255, fy+fh-8);
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      }
+
+      // ── Draw ball ─────────────────────────────────────────────────────────
+      function drawBall(b) {
+        if (b.pocketed) return;
+        const r = b.r;
+
+        // Motion trail for fast-moving balls
+        const spd = Math.hypot(b.vx, b.vy);
+        if (spd > 1.2 && !b.sinking) {
+          for (let t = 2; t >= 1; t--) {
+            ctx.save();
+            ctx.globalAlpha = 0.10 * (3 - t) / 2;
+            ctx.beginPath();
+            ctx.arc(b.x - b.vx * t * 1.4, b.y - b.vy * t * 1.4, r * (1 - t * 0.08), 0, Math.PI * 2);
+            ctx.fillStyle = b.color === '#111111' ? '#444' : b.color;
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur  = 10;
+        ctx.shadowOffsetX = 1.5;
+        ctx.shadowOffsetY = 4;
+
+        if (b.stripe) {
+          // White base
+          const wg = ctx.createRadialGradient(b.x-r*0.28,b.y-r*0.28,0, b.x,b.y,r);
+          wg.addColorStop(0,'#f8f6f0'); wg.addColorStop(1,'#d4d0ca');
+          ctx.beginPath(); ctx.arc(b.x,b.y,r,0,Math.PI*2);
+          ctx.fillStyle = wg; ctx.fill();
+          ctx.restore(); ctx.save();
+
+          // Stripe band
+          ctx.beginPath(); ctx.arc(b.x,b.y,r,0,Math.PI*2); ctx.clip();
+          const sg = ctx.createLinearGradient(b.x, b.y-r, b.x, b.y+r);
+          sg.addColorStop(0,    'rgba(0,0,0,0)');
+          sg.addColorStop(0.28, 'rgba(0,0,0,0)');
+          sg.addColorStop(0.31, b.color);
+          sg.addColorStop(0.69, b.color);
+          sg.addColorStop(0.72, 'rgba(0,0,0,0)');
+          sg.addColorStop(1,    'rgba(0,0,0,0)');
+          ctx.fillStyle = sg; ctx.fillRect(b.x-r, b.y-r, r*2, r*2);
+          ctx.restore(); ctx.save();
+
+          // Number circle
+          ctx.beginPath(); ctx.arc(b.x, b.y, r*0.42, 0, Math.PI*2);
+          ctx.fillStyle = b.color; ctx.fill();
+          ctx.font = `bold ${Math.round(r*0.58)}px 'Bebas Neue', sans-serif`;
+          ctx.fillStyle = isLight(b.color) ? '#222' : '#fff';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(b.n, b.x, b.y + r*0.04);
+
+        } else {
+          // Solid
+          const bg = ctx.createRadialGradient(b.x-r*0.3,b.y-r*0.32,r*0.04, b.x,b.y,r);
+          bg.addColorStop(0,   adj(b.color, 68));
+          bg.addColorStop(0.42, b.color);
+          bg.addColorStop(1,   adj(b.color, -58));
+          ctx.beginPath(); ctx.arc(b.x,b.y,r,0,Math.PI*2);
+          ctx.fillStyle = bg; ctx.fill();
+          ctx.restore(); ctx.save();
+
+          if (b.n > 0) {
+            ctx.beginPath(); ctx.arc(b.x, b.y, r*0.42, 0, Math.PI*2);
+            ctx.fillStyle = b.n === 8 ? '#f5c518' : 'white'; ctx.fill();
+            ctx.font = `bold ${Math.round(r*0.58)}px 'Bebas Neue', sans-serif`;
+            ctx.fillStyle = '#111';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(b.n, b.x, b.y + r*0.04);
+          }
+        }
+
+        // Specular shine
+        ctx.save();
+        ctx.beginPath(); ctx.arc(b.x,b.y,r,0,Math.PI*2); ctx.clip();
+        const sh = ctx.createRadialGradient(b.x-r*0.36,b.y-r*0.4,0, b.x-r*0.14,b.y-r*0.26,r*0.72);
+        sh.addColorStop(0,   'rgba(255,255,255,0.62)');
+        sh.addColorStop(0.48,'rgba(255,255,255,0.10)');
+        sh.addColorStop(1,   'rgba(255,255,255,0)');
+        ctx.fillStyle = sh; ctx.fillRect(b.x-r, b.y-r, r*2, r*2);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // ── Draw cue ──────────────────────────────────────────────────────────
+      function drawCue() {
+        if (CUE.fadeOut <= 0) return;
+        const cb = balls[0];
+        if (!cb || cb.pocketed) return;
+
+        const LEN  = TBL.fw * 0.55;
+        const TW   = 3.5, BW = 14;
+        // After strike, freeze cue at the position where it hit the ball
+        const refX = CUE.struck ? CUE.strikeX : cb.x;
+        const refY = CUE.struck ? CUE.strikeY : cb.y;
+        const tipX = refX - cb.r - CUE.pullback - 3;
+        const tipY = refY;
+
+        ctx.save();
+        ctx.globalAlpha = CUE.fadeOut;
+        ctx.shadowColor = 'rgba(0,0,0,0.40)';
+        ctx.shadowBlur  = 14; ctx.shadowOffsetY = 6;
+
+        // Cue body
+        const cg = ctx.createLinearGradient(tipX, tipY-BW/2, tipX, tipY+BW/2);
+        cg.addColorStop(0,   'rgba(255,255,255,0.08)');
+        cg.addColorStop(0.5, 'rgba(0,0,0,0)');
+        cg.addColorStop(1,   'rgba(0,0,0,0.18)');
+
+        const bodyG = ctx.createLinearGradient(tipX, 0, tipX-LEN, 0);
+        bodyG.addColorStop(0,   '#dcc080');
+        bodyG.addColorStop(0.12,'#c8a060');
+        bodyG.addColorStop(0.42,'#8a5a28');
+        bodyG.addColorStop(0.72,'#6a3a10');
+        bodyG.addColorStop(0.92,'#4a2808');
+        bodyG.addColorStop(1,   '#2e1605');
+
+        ctx.beginPath();
+        ctx.moveTo(tipX,     tipY - TW/2);
+        ctx.lineTo(tipX,     tipY + TW/2);
+        ctx.lineTo(tipX-LEN, tipY + BW/2);
+        ctx.lineTo(tipX-LEN, tipY - BW/2);
+        ctx.closePath();
+        ctx.fillStyle = bodyG; ctx.fill();
+
+        // Gloss sheen on cue
+        ctx.beginPath();
+        ctx.moveTo(tipX,     tipY - TW/2);
+        ctx.lineTo(tipX,     tipY);
+        ctx.lineTo(tipX-LEN, tipY);
+        ctx.lineTo(tipX-LEN, tipY - BW/2);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+
+        // Wrap rings
+        [0.10, 0.13, 0.76, 0.79].forEach(f => {
+          const rx = tipX - LEN * f;
+          const rw = TW + (BW - TW) * f;
+          ctx.fillStyle = 'rgba(20,10,0,0.30)';
+          ctx.fillRect(rx - 1.5, tipY - rw/2, 3, rw);
+        });
+
+        // Chalk tip (blue)
+        ctx.beginPath();
+        ctx.moveTo(tipX,   tipY - TW/2);
+        ctx.lineTo(tipX,   tipY + TW/2);
+        ctx.lineTo(tipX+9, tipY + TW/2 + 0.8);
+        ctx.lineTo(tipX+9, tipY - TW/2 - 0.8);
+        ctx.closePath();
+        ctx.fillStyle = '#4a6ea8'; ctx.fill();
+
+        ctx.restore();
+      }
+
+      // ── Scroll fraction — tracks the ballArena so timing is consistent
+      //    in both single-column (mobile) and two-column (desktop) layouts
+      function scrollFrac() {
+        const sec = document.getElementById('ballArena');
+        if (!sec) return 0;
+        const r = sec.getBoundingClientRect();
+        return Math.max(0, Math.min(1, (window.innerHeight - r.top) / (window.innerHeight + r.height)));
+      }
+
+      // ── Physics ───────────────────────────────────────────────────────────
+      const FRICTION   = 0.9882;
+      const RAIL_DAMP  = 0.72;
+      const MIN_SPEED  = 0.06;
+
+      function physics() {
+        const {fx,fy,fw,fh,detectR} = TBL;
+        const ps  = getPockets();
+        const pr2 = detectR ** 2;
+
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          if (b.pocketed) continue;
+
+          if (b.sinking) {
+            b.x += (b.px - b.x) * 0.14;
+            b.y += (b.py - b.y) * 0.14;
+            b.r  = Math.max(0, b.r - b.origR * 0.055);
+            if (b.r < 0.8) b.pocketed = true;
+            continue;
+          }
+
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd < MIN_SPEED) { b.vx = 0; b.vy = 0; continue; }
+
+          b.x += b.vx; b.y += b.vy;
+          b.vx *= FRICTION; b.vy *= FRICTION;
+
+          if (b.x - b.r < fx)      { b.x = fx+b.r;      b.vx =  Math.abs(b.vx)*RAIL_DAMP; }
+          if (b.x + b.r > fx + fw) { b.x = fx+fw-b.r;   b.vx = -Math.abs(b.vx)*RAIL_DAMP; }
+          if (b.y - b.r < fy)      { b.y = fy+b.r;      b.vy =  Math.abs(b.vy)*RAIL_DAMP; }
+          if (b.y + b.r > fy + fh) { b.y = fy+fh-b.r;   b.vy = -Math.abs(b.vy)*RAIL_DAMP; }
+
+          for (const p of ps) {
+            const dx = b.x-p.x, dy = b.y-p.y;
+            if (dx*dx + dy*dy < pr2) {
+              b.sinking = true; b.px = p.x; b.py = p.y;
+              b.vx = 0; b.vy = 0; break;
+            }
+          }
+        }
+
+        // Ball-ball elastic collisions
+        for (let i = 0; i < balls.length; i++) {
+          if (balls[i].pocketed || balls[i].sinking) continue;
+          for (let j = i+1; j < balls.length; j++) {
+            if (balls[j].pocketed || balls[j].sinking) continue;
+            const a = balls[i], b = balls[j];
+            const dx = b.x-a.x, dy = b.y-a.y;
+            const d = Math.hypot(dx,dy) || 0.001;
+            const md = a.r + b.r;
+            if (d < md) {
+              const nx = dx/d, ny = dy/d;
+              const ov = (md-d)*0.5;
+              a.x -= nx*ov; a.y -= ny*ov;
+              b.x += nx*ov; b.y += ny*ov;
+              const rel = (a.vx-b.vx)*nx + (a.vy-b.vy)*ny;
+              if (rel > 0) {
+                a.vx -= rel*nx; a.vy -= rel*ny;
+                b.vx += rel*nx; b.vy += rel*ny;
+              }
+            }
+          }
+        }
+      }
+
+      // ── Draw scroll hint ──────────────────────────────────────────────────
+      function drawHint() {
+        if (CUE.struck) return;
+        const sf = scrollFrac();
+        if (sf > 0.40) return;
+        const alpha = (1 - sf/0.40) * (0.32 + 0.14 * Math.sin(Date.now()*0.0018));
+        ctx.save();
+        ctx.font = "600 10px 'Barlow Condensed', sans-serif";
+        ctx.fillStyle = `rgba(60,45,25,${alpha})`;
+        ctx.textAlign = 'center';
+        ctx.letterSpacing = '0.3em';
+        ctx.fillText('SCROLL TO BREAK', W/2, H - 26);
+        ctx.restore();
+      }
+
+      // ── Easing helpers ────────────────────────────────────────────────────
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function easeInCubic(t)  { return t * t * t; }
+
+      // ── Main render loop ──────────────────────────────────────────────────
+      function frame() {
+        ctx.clearRect(0, 0, W, H);
+        drawTable();
+
+        const sf = scrollFrac();
+
+        // Reset animation if user scrolls back above section
+        if (CUE.struck && sf < 0.04) {
+          resize();
+        }
+
+        // Scroll → cue animation: ease-out pull-back → hold → ease-in strike
+        if (!CUE.struck) {
+          const PULL = 0.33;   // pull-back complete
+          const HOLD = 0.46;   // hold at max (anticipation pause)
+          const STK  = 0.63;   // strike moment
+
+          if (sf <= PULL) {
+            CUE.pullback = easeOutCubic(sf / PULL) * CUE.maxPullback;
+          } else if (sf <= HOLD) {
+            CUE.pullback = CUE.maxPullback;   // held at full draw
+          } else {
+            const t = Math.min(1, (sf - HOLD) / (STK - HOLD));
+            CUE.pullback = CUE.maxPullback * (1 - easeInCubic(t));
+            if (t >= 1.0 && !CUE.struck) {
+              CUE.struck = true;
+              CUE.strikeX = balls[0].x;
+              CUE.strikeY = balls[0].y;
+              // Break speed scales with how fast the user was scrolling
+              const sv = Math.max(2, _scrollV);
+              balls[0].vx = Math.min(TBL.fw * 0.032, Math.max(TBL.fw * 0.010, sv * TBL.fw * 0.0027));
+              balls[0].vy = 0;
+              CUE.impactFlash = 1.0;
+            }
+          }
+        }
+
+        // Fade cue after strike
+        if (CUE.struck && CUE.fadeOut > 0) {
+          CUE.fadeOut = Math.max(0, CUE.fadeOut - 0.018);
+        }
+
+        if (CUE.struck) physics();
+
+        // Draw rack balls first, then cue ball on top
+        for (let i = balls.length - 1; i >= 1; i--) drawBall(balls[i]);
+        drawBall(balls[0]);
+        drawCue();
+
+        // Impact flash ring expanding from cue ball at moment of strike
+        if (CUE.impactFlash > 0) {
+          CUE.impactFlash = Math.max(0, CUE.impactFlash - 0.06);
+          const cb = balls[0];
+          if (cb && !cb.pocketed) {
+            const prog = 1 - CUE.impactFlash;
+            ctx.save();
+            ctx.globalAlpha = CUE.impactFlash * 0.75;
+            ctx.beginPath();
+            ctx.arc(cb.x, cb.y, cb.r * (1 + prog * 3.5), 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5 * CUE.impactFlash;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        drawHint();
+
+        raf = requestAnimationFrame(frame);
+      }
+
+      // ── Start ─────────────────────────────────────────────────────────────
+      resize();
+      raf = requestAnimationFrame(frame);
+
+      let rt;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => {
+          if (!CUE.struck) { resize(); }
+          else { W = canvas.width = arena.offsetWidth; H = canvas.height = arena.offsetHeight; }
+        }, 180);
+      });
+    })();
+
+        // ─── NAV BALLS IDLE SPIN ───
+    document.querySelectorAll('.nav-ball').forEach((ball, i) => {
+      let angle = 0;
+      const speed = 0.002 + i * 0.001;
+      function spinIdle() {
+        if (!ball.matches(':hover')) {
+          angle += speed;
+        }
+        requestAnimationFrame(spinIdle);
+      }
+      spinIdle();
+    });
+
+    // ─── SMOOTH SECTION ENTER ───
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
