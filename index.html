@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATE Studio — A Creative Agency</title>
+  <title>ATE Studio · A Creative Agency</title>
   <meta name="description" content="ATE Studio is a young, digital-first creative agency delivering brand identity, campaign strategy, and content that people remember." />
-  <meta property="og:title" content="ATE Studio — A Creative Agency" />
+  <link rel="canonical" href="https://swayam89.github.io/ate-studio/" />
+  <meta name="theme-color" content="#111111" />
+  <meta property="og:title" content="ATE Studio · A Creative Agency" />
   <meta property="og:description" content="Young, digital-first creative minds. Brand identity, campaigns, and content that ships." />
-  <meta property="og:image" content="Ate_logo_final.PNG" />
+  <meta property="og:image" content="https://swayam89.github.io/ate-studio/Ate_logo_final.PNG" />
+  <meta property="og:image:alt" content="ATE Studio 8-ball logo" />
+  <meta property="og:url" content="https://swayam89.github.io/ate-studio/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ATE Studio — A Creative Agency" />
+  <meta name="twitter:title" content="ATE Studio · A Creative Agency" />
   <meta name="twitter:description" content="Young, digital-first creative minds. Brand identity, campaigns, and content that ships." />
-  <meta name="twitter:image" content="Ate_logo_final.PNG" />
+  <meta name="twitter:image" content="https://swayam89.github.io/ate-studio/Ate_logo_final.PNG" />
   <link rel="icon" type="image/png" href="Ate_logo_final.PNG" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1106,6 +1110,335 @@
       #ballArena { min-height: 78vw; }
       .content-section { padding: 4rem 4vw 3rem; }
     }
+
+    /* ─── SECTORS (interactive, draggable) ─── */
+    .sectors-block {
+      margin-top: 4.5rem;
+      padding-top: 3.5rem;
+      border-top: 1.5px solid rgba(240,235,224,0.16);
+    }
+    .sectors-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      opacity: 0.55;
+      margin-bottom: 0.6rem;
+      color: var(--cream);
+    }
+    .sectors-hint {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      color: rgba(240,235,224,0.4);
+      margin-bottom: 2rem;
+    }
+    /* Desktop: free-floating draggable arena */
+    .sector-arena {
+      position: relative;
+      min-height: 440px;
+      touch-action: none;
+    }
+    .sector-card {
+      position: absolute;
+      background: rgba(240,235,224,0.04);
+      border: 1.5px solid rgba(240,235,224,0.28);
+      border-radius: 14px;
+      padding: 1.3rem 1.5rem;
+      min-width: 210px;
+      max-width: 260px;
+      cursor: grab;
+      user-select: none;
+      backdrop-filter: blur(2px);
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+    .sector-card::before {
+      content: '';
+      position: absolute;
+      top: 1.4rem; left: 1.5rem;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--chip, var(--ball-1));
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.25);
+    }
+    .sector-card.dragging { cursor: grabbing; z-index: 40; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    .sector-card:hover, .sector-card:focus-visible { border-color: rgba(240,235,224,0.7); background: rgba(240,235,224,0.08); outline: none; }
+    .sector-card-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cream);
+      padding-left: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .sector-card-count {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(240,235,224,0.4);
+      padding-left: 1.5rem;
+    }
+    .sector-clients {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.4s cubic-bezier(0.22,1,0.36,1), margin-top 0.4s ease;
+      margin-top: 0;
+    }
+    .sector-clients > span { min-height: 0; overflow: hidden; }
+    .sector-card.open .sector-clients,
+    .sector-card:hover .sector-clients { grid-template-rows: 1fr; margin-top: 1rem; }
+    .sector-clients span {
+      display: block;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.03em;
+      color: var(--ball-1);
+      line-height: 1.5;
+    }
+    .sector-card.open::after,
+    .sector-card:hover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      border: 1.5px solid var(--chip, var(--ball-1));
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    /* Mobile / touch: static grid, tap to expand */
+    @media (hover: none), (pointer: coarse), (max-width: 860px) {
+      .sector-arena {
+        position: static;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .sector-card {
+        position: static !important;
+        transform: none !important;
+        max-width: none;
+        cursor: pointer;
+      }
+      .sector-card:hover .sector-clients { grid-template-rows: 0fr; margin-top: 0; }
+      .sector-card.open .sector-clients { grid-template-rows: 1fr; margin-top: 1rem; }
+      .sector-card:hover::after { content: none; }
+      .sector-card.open::after { content: ''; }
+    }
+
+    /* About: what-you-get row */
+    .found-gets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.6rem;
+    }
+    .found-get {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: rgba(245,197,24,0.22);
+      border: 1px solid rgba(160,120,40,0.35);
+      border-radius: 40px;
+      padding: 0.45rem 0.9rem;
+    }
+
+    /* Founder social link */
+    .founder-social {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 1.6rem;
+      align-self: flex-start;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 2px;
+      transition: gap 0.25s ease, opacity 0.25s ease;
+    }
+    .founder-social:hover { gap: 0.7rem; opacity: 0.7; }
+
+
+    /* ─── BRAND INTAKE FORM (inside Contact) ─── */
+    .brand-form-block {
+      margin-top: 5.5rem;
+      padding-top: 4rem;
+      border-top: 1.5px solid rgba(17,17,17,0.10);
+    }
+    .brand-form-header { margin-bottom: 2.5rem; max-width: 640px; }
+    .brand-form-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #a07828;
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+    .brand-form-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      line-height: 0.9;
+      color: var(--ink);
+      margin: 0 0 1rem;
+    }
+    .brand-form-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+      color: rgba(17,17,17,0.55);
+      letter-spacing: 0.04em;
+      line-height: 1.6;
+    }
+    .brand-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem 2rem;
+      max-width: 860px;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.5rem; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(17,17,17,0.6);
+    }
+    .field label .req { color: var(--ball-4); }
+    .field input,
+    .field select,
+    .field textarea {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--cream);
+      border: none;
+      border-bottom: 1.5px solid rgba(17,17,17,0.22);
+      padding: 0.7rem 0.2rem;
+      outline: none;
+      cursor: text;
+      transition: border-color 0.25s ease;
+      border-radius: 0;
+      width: 100%;
+    }
+    .field select { cursor: pointer; }
+    .field textarea { resize: vertical; min-height: 96px; }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { border-bottom-color: var(--ink); }
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(17,17,17,0.32); }
+
+    .field-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin-top: 0.2rem;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(17,17,17,0.75);
+      border: 1.4px solid rgba(17,17,17,0.2);
+      border-radius: 40px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    .check-pill input { position: absolute; opacity: 0; pointer-events: none; }
+    .check-pill:has(input:checked) {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    /* honeypot: hidden from humans, catches bots */
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+    .brand-form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .form-note {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: rgba(17,17,17,0.42);
+      line-height: 1.5;
+    }
+    .form-status {
+      grid-column: 1 / -1;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      padding: 1rem 1.2rem;
+      border-radius: 6px;
+      display: none;
+    }
+    .form-status.show { display: block; }
+    .form-status.ok { background: rgba(30,110,56,0.12); color: #1e6e38; border: 1px solid rgba(30,110,56,0.3); }
+    .form-status.err { background: rgba(139,26,40,0.10); color: var(--ball-4); border: 1px solid rgba(139,26,40,0.3); }
+
+    /* Live line + inline hints */
+    .form-live {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      color: rgba(17,17,17,0.28);
+      margin-bottom: 2.5rem;
+      max-width: 820px;
+    }
+    .form-live .fl-slot {
+      color: var(--ink);
+      border-bottom: 2px solid var(--ball-1);
+      transition: color 0.2s ease;
+    }
+    .form-live .fl-dot { color: var(--ink); }
+    .hint-inline {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(17,17,17,0.35);
+      margin-left: 0.4rem;
+    }
+
+    @media (max-width: 640px) {
+      .brand-form { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+
+    /* ─── TOUCH / NO-HOVER SAFETY: restore native cursor ─── */
+    @media (hover: none), (pointer: coarse) {
+      body { cursor: auto; }
+      .cursor { display: none; }
+      a, button, input, textarea, select, .nav-item { cursor: pointer; }
+      .field input, .field textarea { cursor: text; }
+    }
+
+    /* ─── REDUCED MOTION ─── */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -1240,8 +1573,14 @@
         <p class="section-tag">About Us</p>
 
         <div class="foundation-box">
-          <p>ATE Studio was born from a shared dream of eight design students who believed creativity works best when it's backed by strategy. Led by Parisha Jain, who brings 4+ years of marketing experience and strong business insight, the team came together to turn classroom collaboration into a real-world creative studio.</p>
-          <p>Today, ATE Studio is powered by young, digital-first minds who bring bold ideas, fresh thinking and genuine passion to every project. We don't just run campaigns — we tell stories, build brands and create experiences that people remember.</p>
+          <p>ATE Studio is a strategy-led creative studio for consumer brands. We build the identity, the campaigns and the content that make a brand impossible to ignore, and we make sure every piece earns its place in the market.</p>
+          <p>We work best with founders who care about the details. Cafés, skincare, wellness, fashion, D2C. If you are launching, relaunching or scaling, we take you from a rough idea to a brand people recognise, trust and buy.</p>
+          <p>Young, digital-first and fast. Strategy that holds up in a boardroom, creative that stops the scroll. We don't just run campaigns. We build brands people remember.</p>
+          <div class="found-gets">
+            <span class="found-get">Brand that sells, not just looks good</span>
+            <span class="found-get">Strategy before decoration</span>
+            <span class="found-get">Senior thinking, no agency bloat</span>
+          </div>
         </div>
       </div>
 
@@ -1411,7 +1750,7 @@
       <div class="service-card">
         <div class="service-num">03</div>
         <div class="service-name">Digital Content</div>
-        <p class="service-desc">Social media, reels, shoots — content that stops the scroll and starts conversations across every platform.</p>
+        <p class="service-desc">Social media, reels and shoots. Content that stops the scroll and starts conversations across every platform.</p>
         <span class="service-arrow">↗</span>
       </div>
       <div class="service-card">
@@ -1454,14 +1793,20 @@
     <!-- All 5 in one row -->
     <div class="team-grid">
       <div class="founder-card">
-        <span class="founder-role-tag">Co-Founder</span>
+        <span class="founder-role-tag">Co-Founder · Brand &amp; Strategy</span>
         <h3 class="founder-name">Anshda<br>Raj</h3>
-        <p class="founder-bio">Brand and content strategy. Turns insight into work that ships, across identity, campaigns, and the deck that closes the room.</p>
+        <p class="founder-bio">The strategist in the room. Anshda leads brand and content across the studio, turning messy market insight into positioning, naming and campaigns that actually move a business. She has built and scaled brands across cafés, skincare, wellness, fashion and D2C, and writes the deck that closes the room. If your brand sounds like everyone else, she is the one who fixes it.</p>
+        <a href="https://www.linkedin.com/in/anshda-raj-b928281aa/" target="_blank" rel="noopener noreferrer" class="founder-social">
+          <span>LinkedIn</span><span class="btn-arrow">↗</span>
+        </a>
       </div>
       <div class="founder-card">
-        <span class="founder-role-tag">Co-Founder</span>
+        <span class="founder-role-tag">Co-Founder · Marketing &amp; Growth</span>
         <h3 class="founder-name">Parisha<br>Jain</h3>
-        <p class="founder-bio">4+ years of marketing and sharp business sense. Holds the line between a beautiful idea and a result a client can bank.</p>
+        <p class="founder-bio">4+ years of marketing and sharp business sense. Parisha holds the line between a beautiful idea and a result a client can bank, owning growth, funnels and the numbers behind every campaign. She keeps the studio honest about what works, and makes sure creative ships on time and pulls its weight.</p>
+        <a href="https://www.instagram.com/parishajain._/" target="_blank" rel="noopener noreferrer" class="founder-social">
+          <span>Instagram</span><span class="btn-arrow">↗</span>
+        </a>
       </div>
       <div class="team-member-card">
         <div class="pool-ball team-ball bouncy" style="background:radial-gradient(circle at 38% 32%, #ffe066, #f5c518 55%, #c8980a 100%);">
@@ -1501,38 +1846,81 @@
     <div class="exp-items">
       <div class="exp-row">
         <div>
-          <div class="exp-client">Tasty Bakes Co.</div>
-          <div class="exp-type">Brand Identity + Social</div>
+          <div class="exp-client">Apètito</div>
+          <div class="exp-type">Café Branding + Social</div>
         </div>
-        <div class="exp-year">2024</div>
+        <div class="exp-year">2025</div>
       </div>
       <div class="exp-row">
         <div>
-          <div class="exp-client">Sip & Savour</div>
-          <div class="exp-type">Campaign Strategy</div>
+          <div class="exp-client">Rai &amp; Rei</div>
+          <div class="exp-type">Brand Identity + Launch</div>
         </div>
-        <div class="exp-year">2024</div>
+        <div class="exp-year">2026</div>
       </div>
       <div class="exp-row">
         <div>
-          <div class="exp-client">Urban Plate</div>
-          <div class="exp-type">Creative Direction + Shoot</div>
+          <div class="exp-client">TruSatva</div>
+          <div class="exp-type">Brand Strategy + Content</div>
         </div>
-        <div class="exp-year">2023</div>
+        <div class="exp-year">2026</div>
       </div>
       <div class="exp-row">
         <div>
-          <div class="exp-client">Harvest Kitchen</div>
-          <div class="exp-type">Digital Content</div>
+          <div class="exp-client">Pathfinders</div>
+          <div class="exp-type">Brand Identity + Creative Direction</div>
         </div>
-        <div class="exp-year">2023</div>
+        <div class="exp-year">2026</div>
       </div>
-      <div class="exp-row">
-        <div>
-          <div class="exp-client">Brew House</div>
-          <div class="exp-type">Full Brand Overhaul</div>
+    </div>
+
+    <!-- ─── SECTORS (interactive, draggable) ─── -->
+    <div class="sectors-block">
+      <p class="sectors-eyebrow">Sectors We Work Across</p>
+      <p class="sectors-hint">Drag them around. Tap one to see the brands.</p>
+      <div class="sector-arena" id="sectorArena">
+        <div class="sector-card" data-color="var(--ball-1)" tabindex="0" role="button" aria-expanded="false">
+          <div class="sector-card-name">Food &amp; Beverage</div>
+          <div class="sector-card-count">2 brands</div>
+          <div class="sector-clients">
+            <span>Apètito</span><span>3 O'Clock Cafe</span>
+          </div>
         </div>
-        <div class="exp-year">2022</div>
+        <div class="sector-card" data-color="var(--ball-3)" tabindex="0" role="button" aria-expanded="false">
+          <div class="sector-card-name">Beauty &amp; Skincare</div>
+          <div class="sector-card-count">1 brand</div>
+          <div class="sector-clients">
+            <span>Xfused</span>
+          </div>
+        </div>
+        <div class="sector-card" data-color="var(--ball-2)" tabindex="0" role="button" aria-expanded="false">
+          <div class="sector-card-name">Wellness &amp; Nutraceuticals</div>
+          <div class="sector-card-count">1 brand</div>
+          <div class="sector-clients">
+            <span>TruSatva</span>
+          </div>
+        </div>
+        <div class="sector-card" data-color="var(--ball-4)" tabindex="0" role="button" aria-expanded="false">
+          <div class="sector-card-name">Fashion &amp; Apparel</div>
+          <div class="sector-card-count">1 brand</div>
+          <div class="sector-clients">
+            <span>Rai &amp; Rei</span>
+          </div>
+        </div>
+        <div class="sector-card" data-color="var(--ball-1)" tabindex="0" role="button" aria-expanded="false">
+          <div class="sector-card-name">Travel &amp; Tourism</div>
+          <div class="sector-card-count">1 brand</div>
+          <div class="sector-clients">
+            <span>Pathfinders</span>
+          </div>
+        </div>
+        <div class="sector-card" data-color="var(--ball-2)" tabindex="0" role="button" aria-expanded="false">
+          <div class="sector-card-name">Baby &amp; Family D2C</div>
+          <div class="sector-card-count">1 brand</div>
+          <div class="sector-clients">
+            <span>Mama's Haven</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1562,6 +1950,71 @@
       </div>
     </div>
 
+    <!-- ─── BRAND INTAKE FORM ─── -->
+    <div class="brand-form-block">
+      <div class="brand-form-header">
+        <span class="brand-form-tag">For Brands</span>
+        <h3 class="brand-form-title">Start a Project</h3>
+        <p class="brand-form-sub">Five fields. Two working days. Let's see what we can build.</p>
+      </div>
+
+      <!-- Live line that fills in as they type/select -->
+      <div class="form-live" id="formLive">
+        <span class="fl-static">We'll help</span>
+        <span class="fl-slot" id="flBrand">your brand</span>
+        <span class="fl-static">with</span>
+        <span class="fl-slot" id="flNeeds">the whole thing</span><span class="fl-dot">.</span>
+      </div>
+
+      <!-- Submitting opens the visitor's email client with a pre-drafted enquiry to the studio inbox. -->
+      <form class="brand-form short" id="brandForm" action="mailto:ate.studio.co@gmail.com" novalidate>
+        <div class="field">
+          <label for="bf-brand">Brand <span class="req">*</span></label>
+          <input type="text" id="bf-brand" name="brand" required placeholder="Your brand name" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="bf-name">Your Name <span class="req">*</span></label>
+          <input type="text" id="bf-name" name="name" required placeholder="Who we'll speak with" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="bf-email">Email <span class="req">*</span></label>
+          <input type="email" id="bf-email" name="email" required placeholder="name@brand.com" autocomplete="email" />
+        </div>
+
+        <div class="field full">
+          <label>What do you need? <span class="hint-inline">pick any</span></label>
+          <div class="field-checks" id="needsWrap">
+            <label class="check-pill"><input type="checkbox" name="needs" value="Brand Identity" />Brand Identity</label>
+            <label class="check-pill"><input type="checkbox" name="needs" value="Campaign Strategy" />Campaign Strategy</label>
+            <label class="check-pill"><input type="checkbox" name="needs" value="Digital Content" />Digital Content</label>
+            <label class="check-pill"><input type="checkbox" name="needs" value="Creative Direction" />Creative Direction</label>
+            <label class="check-pill"><input type="checkbox" name="needs" value="Not sure yet" />Not sure yet</label>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="bf-brief">One line about the project <span class="hint-inline">optional</span></label>
+          <input type="text" id="bf-brief" name="brief" placeholder="Where you are now, where you want to get to." />
+        </div>
+
+        <!-- honeypot -->
+        <div class="hp-field" aria-hidden="true">
+          <label>Leave this field empty</label>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="brand-form-actions">
+          <button type="submit" class="btn-intern" id="bf-submit">
+            <span>Send Enquiry</span>
+            <span class="btn-arrow">↗</span>
+          </button>
+          <p class="form-note">Opens your email app with the message ready to send. We reply within two working days.</p>
+        </div>
+
+        <div class="form-status" id="bf-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
     <!-- Intern Applications -->
     <div class="intern-section">
       <div class="intern-header">
@@ -1579,7 +2032,7 @@
   <!-- ─── FOOTER ─── -->
   <footer>
     <div class="footer-brand">ATE Studio</div>
-    <div class="footer-copy">© 2025 ATE Studio. A Creative Agency.</div>
+    <div class="footer-copy">© 2026 ATE Studio. A Creative Agency.</div>
     <div class="footer-balls">
       <div class="pool-ball footer-ball" style="background:radial-gradient(circle at 38% 32%,#ffe066,#f5c518 55%,#c8980a 100%);">
         <div class="ball-label" style="width:52%;height:52%;font-size:0.6rem;">1</div>
@@ -2259,6 +2712,207 @@
         if (target) target.scrollIntoView({ behavior: 'smooth' });
       });
     });
+
+    // ─── SECTOR CARDS: scatter, drag, tap-to-expand ───
+    (function () {
+      const arena = document.getElementById('sectorArena');
+      if (!arena) return;
+      const cards = [...arena.querySelectorAll('.sector-card')];
+
+      // set accent colour per card
+      cards.forEach(c => c.style.setProperty('--chip', c.dataset.color || 'var(--ball-1)'));
+
+      const isFloating = () =>
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 860;
+
+      // scatter cards into a loose 3-col layout inside the arena
+      function scatter() {
+        if (!isFloating()) {
+          cards.forEach(c => { c.style.left = c.style.top = c.style.transform = ''; c.dataset.moved = ''; });
+          return;
+        }
+        const aw = arena.clientWidth, cols = 3;
+        const colW = aw / cols;
+        cards.forEach((c, i) => {
+          if (c.dataset.moved === '1') return; // leave user-moved cards alone
+          const col = i % cols, row = Math.floor(i / cols);
+          const jitterX = (Math.random() * 26) - 13;
+          const jitterY = (Math.random() * 22) - 11;
+          const x = col * colW + 10 + jitterX;
+          const y = row * 200 + 10 + jitterY;
+          c.style.left = Math.max(0, Math.min(x, aw - c.offsetWidth)) + 'px';
+          c.style.top = y + 'px';
+        });
+      }
+      // run after layout settles
+      requestAnimationFrame(() => requestAnimationFrame(scatter));
+      let rt;
+      window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(scatter, 150); });
+
+      // drag + tap
+      cards.forEach(card => {
+        let sx, sy, ox, oy, dragging = false, moved = false, pid = null;
+
+        function down(e) {
+          if (!isFloating()) return; // mobile uses plain tap toggle below
+          pid = e.pointerId;
+          dragging = true; moved = false;
+          const r = card.getBoundingClientRect();
+          const ar = arena.getBoundingClientRect();
+          ox = r.left - ar.left; oy = r.top - ar.top;
+          sx = e.clientX; sy = e.clientY;
+          card.setPointerCapture(pid);
+          card.classList.add('dragging');
+        }
+        function move(e) {
+          if (!dragging) return;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          let nx = ox + dx, ny = oy + dy;
+          nx = Math.max(0, Math.min(nx, arena.clientWidth - card.offsetWidth));
+          ny = Math.max(0, ny);
+          card.style.left = nx + 'px';
+          card.style.top = ny + 'px';
+        }
+        function up() {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove('dragging');
+          if (moved) card.dataset.moved = '1';
+        }
+
+        card.addEventListener('pointerdown', down);
+        card.addEventListener('pointermove', move);
+        card.addEventListener('pointerup', up);
+        card.addEventListener('pointercancel', up);
+
+        // tap / click / keyboard toggles the client list (only if it wasn't a drag)
+        card.addEventListener('click', () => {
+          if (moved) { moved = false; return; }
+          const open = card.classList.toggle('open');
+          card.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const open = card.classList.toggle('open');
+            card.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        });
+
+        // custom cursor reacts
+        card.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        card.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+      });
+    })();
+
+    // custom-cursor hover on check pills
+    document.querySelectorAll('.check-pill').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // ─── FORM LIVE LINE ───
+    (function () {
+      const brandIn = document.getElementById('bf-brand');
+      const flBrand = document.getElementById('flBrand');
+      const flNeeds = document.getElementById('flNeeds');
+      const needsWrap = document.getElementById('needsWrap');
+      if (!brandIn || !flBrand || !flNeeds) return;
+
+      brandIn.addEventListener('input', () => {
+        flBrand.textContent = brandIn.value.trim() ? brandIn.value.trim() : 'your brand';
+      });
+      function updateNeeds() {
+        const picked = [...needsWrap.querySelectorAll('input:checked')].map(i => i.value);
+        if (!picked.length) { flNeeds.textContent = 'the whole thing'; return; }
+        if (picked.length === 1) { flNeeds.textContent = picked[0].toLowerCase(); return; }
+        const last = picked.pop();
+        flNeeds.textContent = picked.map(p => p.toLowerCase()).join(', ') + ' and ' + last.toLowerCase();
+      }
+      needsWrap.addEventListener('change', updateNeeds);
+    })();
+
+    // ─── BRAND INTAKE FORM SUBMIT ───
+    (function () {
+      const STUDIO_EMAIL = 'ate.studio.co@gmail.com';
+      const form = document.getElementById('brandForm');
+      if (!form) return;
+      const statusEl = document.getElementById('bf-status');
+
+      function setStatus(type, msg) {
+        statusEl.className = 'form-status show ' + type;
+        statusEl.textContent = msg;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        statusEl.className = 'form-status';
+
+        // honeypot: silently drop bots
+        if (form.querySelector('[name="_gotcha"]').value) return;
+
+        // required-field check
+        const required = ['brand', 'name', 'email'];
+        for (const key of required) {
+          const el = form.querySelector('[name="' + key + '"]');
+          if (!el.value.trim()) {
+            setStatus('err', 'Please fill in your brand, name and email.');
+            el.focus();
+            return;
+          }
+        }
+        const email = form.querySelector('[name="email"]');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+          setStatus('err', 'That email does not look right. Please check it.');
+          email.focus();
+          return;
+        }
+
+        // ── build the drafted letter ──
+        const fd = new FormData(form);
+        const brand = fd.get('brand').trim();
+        const person = fd.get('name').trim();
+        const from = fd.get('email').trim();
+        const brief = (fd.get('brief') || '').trim();
+        const needs = fd.getAll('needs');
+
+        const subject = 'New project enquiry — ' + brand;
+        const body = [
+          'Hello ATE Studio,',
+          '',
+          'Brand: ' + brand,
+          'Contact: ' + person,
+          'Email: ' + from,
+          'Looking for: ' + (needs.length ? needs.join(', ') : 'Not sure yet'),
+          '',
+          'About the project:',
+          brief || '(not provided)',
+          '',
+          '—',
+          'Sent from the ATE Studio website.'
+        ].join('\n');
+
+        const href = 'mailto:' + STUDIO_EMAIL +
+          '?subject=' + encodeURIComponent(subject) +
+          '&body=' + encodeURIComponent(body);
+
+        // open the mail client without navigating away from the page
+        const a = document.createElement('a');
+        a.href = href;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        form.reset();
+        const flB = document.getElementById('flBrand');
+        const flN = document.getElementById('flNeeds');
+        if (flB) flB.textContent = 'your brand';
+        if (flN) flN.textContent = 'the whole thing';
+        setStatus('ok', 'Your email app should now be open with the enquiry drafted to ' + STUDIO_EMAIL + '. Hit send and we will reply within two working days.');
+      });
+    })();
   </script>
 </body>
 </html>
